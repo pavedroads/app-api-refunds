@@ -1,0 +1,9 @@
+apiVersion: pavedroads.dev/v1
+kind: App
+name: refunds
+owner: checkout
+purpose: Gives a customer their money back
+tier: critical
+data: confidential
+components:
+  api: {type: api}
