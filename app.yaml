@@ -16,6 +16,7 @@ components:
     settings: {REFUND_WINDOW_DAYS: 120}
     secrets: [CARD_PROCESSOR_KEY]
     objectives: {availability: 99.9%, within: 500 ms}
+    environments: {production: {copies: 3}}
   sender:
     type: worker
     calls: [payments, ledger, partner/card-processor]
