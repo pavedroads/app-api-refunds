@@ -39,7 +39,7 @@ A refund is `asked`, then `sent`, then `done` or `failed`. An amount is a whole 
 
 ## Try it
 
-You need Node 26, and Docker for the last command.
+You need Node 26. The last command also needs Docker and [`pave`](https://github.com/pavedroads/pave/blob/main/docs/install.md).
 
 ```sh
 npm ci
