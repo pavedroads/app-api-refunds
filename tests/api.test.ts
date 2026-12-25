@@ -101,7 +101,7 @@ test('The topic is down', async () => {
 test('payments is down', async () => {
   const payment = paid(1250), [line] = payments.lines, key = randomUUID(), good = line.answer.status
   line.answer.status = 503
-  assert.equal((await ask(payment, 500, key)).status, 500)
+  assert.equal((await ask(payment, 500, key)).status, 503)          // whoever called knows that asking again helps
   line.answer.status = good
   assert.equal((await ask(payment, 500, key)).status, 202)
 })
