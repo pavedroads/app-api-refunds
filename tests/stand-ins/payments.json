@@ -1,0 +1,11 @@
+[
+  {"method": "GET", "path": "/payments/pay_nobodyknowsthis1", "answer": {"status": 404, "body": {"message": "We know no payment with this number."}}},
+  {"method": "GET", "path": "/payments/pay_sandwichfortwo01", "answer": {"status": 200, "body": {
+    "payment": "pay_sandwichfortwo01", "business": "biz_cornercafe000001", "amount": 1380, "currency": "GBP",
+    "state": "taken", "at": "2099-01-01T12:15:00Z", "givenBack": 0, "charge": "ch_sandwichfortwo001"
+  }}},
+  {"method": "GET", "path": "/payments/{payment}", "answer": {"status": 200, "body": {
+    "payment": "pay_coffeeandcake001", "business": "biz_cornercafe000001", "amount": 1250, "currency": "GBP",
+    "state": "taken", "at": "2099-01-01T09:30:00Z", "givenBack": 0, "charge": "ch_coffeeandcake0001"
+  }}}
+]

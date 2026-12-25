@@ -6,4 +6,26 @@ purpose: Gives a customer their money back
 tier: critical
 data: confidential
 components:
-  api: {type: api}
+  api:
+    type: api
+    openTo:
+      merchant-app: [ask, read]
+      partner/card-processor: [reply]
+    calls: [payments]
+    uses: [db, refund-asked]
+    settings: {REFUND_WINDOW_DAYS: 90}
+    secrets: [CARD_PROCESSOR_KEY]
+    objectives: {availability: 99.9%, within: 500 ms}
+  sender:
+    type: worker
+    calls: [payments, ledger, partner/card-processor]
+    uses: [db, refund-asked]
+    secrets: [CARD_PROCESSOR_KEY]
+    objectives: {within: 5 minutes}
+resources:
+  db:
+    type: database
+    purpose: Remembers every refund
+    keep: 5 years
+    environments: {production: {size: medium}}
+  refund-asked: {type: topic}

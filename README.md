@@ -1,8 +1,41 @@
 # refunds
 
-Gives a customer their money back
+Gives a customer their money back. The app belongs to the team Checkout of Paved Roads, a payments company that we invented.
 
-It belongs to the team checkout. Who may call it stands in [app.yaml](app.yaml), and what it promises stands in [openspec/](openspec/).
+A café presses "give back" in merchant-app. `api` looks whether that is allowed, writes it down and says yes. Then `sender` asks the card processor for the money and tells the ledger. Some seconds later the card processor says how it went.
+
+```mermaid
+flowchart LR
+  merchant-app -- ask, read --> api
+  api -- read --> payments
+  api -- refund-asked --> sender
+  sender -- read --> payments
+  sender --> card-processor
+  sender -- write --> ledger
+  card-processor -- signed reply --> api
+```
+
+## Who may call it
+
+[app.yaml](app.yaml) says it. A caller shows the pass of its app, and each route needs one action.
+
+| Call | Action | Answer |
+|---|---|---|
+| `POST /refunds` `{"payment": "pay_…", "amount": 500, "reason": "cold coffee"}`, with an `Idempotency-Key` | `ask` | 202 `{"refund": "ref_…", "state": "asked"}` |
+| `GET /refunds/ref_…` | `read` | the refund |
+| `GET /refunds?business=biz_…` | `read` | `{"refunds": […]}`, the newest 50. `&before=ref_…` gives the 50 before that one |
+| `POST /callbacks/card-processor`, port 8082, signed | `reply` | 200 |
+
+A refund is `asked`, then `sent`, then `done` or `failed`. An amount is a whole number of pence.
+
+## When the answer is no
+
+| You read | What it means |
+|---|---|
+| Only £8.50 of this payment is left to give back | The refunds of a payment are never more than the payment |
+| This payment is more than 90 days old | The setting `REFUND_WINDOW_DAYS` in `app.yaml` |
+| We do not know yet whether this payment worked | payments still waits for the card processor. Ask again in a minute |
+| This Idempotency-Key was used before | A new refund needs a new key |
 
 ## Try it
 
@@ -14,49 +47,19 @@ npm test
 pave app run
 ```
 
-The last command starts the app on your laptop, and says where it answers.
+The last command starts both components on your laptop, with a database and a topic of their own. It prints the name of a file with the pass of merchant-app. With it you give £5.00 back:
 
-## Your first change
+```sh
+curl -H @<that file> -H 'Idempotency-Key: my-first-refund' -H 'content-type: application/json' \
+  -d '{"payment": "pay_coffeeandcake001", "amount": 500, "reason": "cold coffee"}' http://localhost:8080/refunds
+```
 
-Let the app greet somebody. It takes ten minutes, and you see every part once.
+payments, the ledger and the card processor are played from [tests/stand-ins/](tests/stand-ins/). Nobody plays the reply of the card processor, so a refund stays `sent` there.
 
-1. **Say what you want.** Add this to `openspec/specs/api/spec.md`:
+## Change it
 
-   ```md
-   ### Requirement: It greets
+What the app promises stands in [openspec/specs/](openspec/specs/), and each scenario has a test of the same name. So a change begins there. The rules about money are plain functions in [src/refund/](src/refund/).
 
-   `GET /hello/<name>` SHALL greet whoever is named.
+A merge into `main` runs in development by itself, and then in staging. Production needs a yes: `pave release promote refunds`. Then it gets 10, 50 and 100 of 100 calls.
 
-   #### Scenario: Yuki says hello
-
-   - **WHEN** somebody calls `GET /hello/Yuki`
-   - **THEN** the answer is `Hello, Yuki`
-   ```
-2. **Write the test**, with the name of the scenario, in `tests/api.test.ts`:
-
-   ```ts
-   test('Yuki says hello', async t => {
-     const { address } = await start(t, 'api')
-     const answer = await fetch(`${address}/hello/Yuki`)
-     assert.deepEqual(await answer.json(), { message: 'Hello, Yuki' })
-   })
-   ```
-   `npm test` fails now. That is right.
-3. **Write the code**: one more route in `src/api.ts`:
-
-   ```ts
-   'GET /hello/:name': { action: 'anybody', answer: ({ path }) => ({ body: { message: `Hello, ${path.name}` } }) },
-   ```
-4. **Send it.** Make a branch, push it, and open a pull request. Its page has the address of a preview.
-
-## What next
-
-| You want | Do this |
-|---|---|
-| Another app may call you | Give the route an action, such as `read`, and write `openTo: {merchant-app: [read]}` in `app.yaml` |
-| Call another app | `calls: [payments]` in `app.yaml`, then `call('payments', 'GET /holds/r-17')` |
-| Keep something | `pave app add db --type database`, a file in [tables/](tables/), then `query(...)` |
-| A call that comes twice does its work once | `answer: call => answerOnce(call, async query => { ... })` |
-| Do work later, or at night | `pave app add sender --type worker`, or `pave app add tidy --type job` |
-
-How to run it: [docs/run.md](docs/run.md). When it fails: [docs/when-it-fails.md](docs/when-it-fails.md). What speaks with the platform: [src/platform/](src/platform/).
+How to run it: [docs/run.md](docs/run.md). When it fails: [docs/when-it-fails.md](docs/when-it-fails.md). The code is free to use under the [MIT licence](LICENSE).
