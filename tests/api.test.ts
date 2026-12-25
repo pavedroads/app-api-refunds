@@ -159,3 +159,9 @@ test('The same reply twice', async () => {
   const { status, body } = await reply(refund, 'paid')
   assert.deepEqual([status, body.message], [409, `${refund} has ended as failed already.`])
 })
+
+test('Somebody presses again while payments is down', async () => {
+  const payment = paid(1250), [line] = payments.lines, key = randomUUID(), { body } = await ask(payment, 500, key)
+  line.answer.status = 503
+  assert.deepEqual(await ask(payment, 500, key), { status: 200, body })
+})

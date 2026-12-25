@@ -77,6 +77,11 @@ Every ask SHALL carry an `Idempotency-Key`. The same key with the same ask SHALL
 - **WHEN** the same ask comes twice, one after the other or at the same moment
 - **THEN** both answers have the same number, and the money goes back once
 
+#### Scenario: Somebody presses again while payments is down
+
+- **WHEN** the same ask comes again, and payments gives no answer
+- **THEN** it gets the answer of the first time
+
 #### Scenario: One key for two refunds
 
 - **WHEN** a key comes again with another amount

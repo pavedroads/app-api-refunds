@@ -5,6 +5,7 @@ import { PARTNERS, serve, type Route } from './platform/serve.ts'
 import { setting } from './platform/settings.ts'
 import { askIn, mayBeGivenBack } from './refund/ask.ts'
 import { isSigned } from './refund/card-processor.ts'
+import { answerBefore } from './refund/known.ts'
 import { paymentOf } from './refund/payments.ts'
 import { shown } from './refund/refund.ts'
 import { end, newestOf, refundOf, writeDown } from './refund/store.ts'
@@ -13,6 +14,8 @@ const WINDOW_DAYS = Number(setting('REFUND_WINDOW_DAYS'))
 
 const forApps: Record<string, Route> = {
   'POST /refunds': { action: 'ask', answer: async call => {
+    const before = await answerBefore(call)
+    if (before) return before
     const ask = askIn(call.body)
     const payment = await paymentOf(ask.payment)
     mayBeGivenBack(payment, WINDOW_DAYS, new Date())
