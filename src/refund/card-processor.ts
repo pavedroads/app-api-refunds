@@ -2,6 +2,7 @@
 import { createHmac, timingSafeEqual } from 'node:crypto'
 import { call } from '../platform/calls.ts'
 import { setting } from '../platform/settings.ts'
+import { mustLetUsIn } from './door.ts'
 import type { Refund } from './refund.ts'
 
 const FIVE_MINUTES = 5 * 60
@@ -11,6 +12,7 @@ export async function askForMoney({ refund, amount, currency }: Refund, charge: 
   const { status } = await call('card-processor', 'POST /refunds', {
     body: { amount, currency, token: charge, reference: refund }, key: refund, secret: setting('CARD_PROCESSOR_KEY'), within: 5000
   })
+  mustLetUsIn('card-processor', status)
   if (status >= 300) throw new Error(`card-processor says ${status}`)
 }
 

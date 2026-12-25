@@ -35,6 +35,9 @@ export const newestOf = (business: string, before: string | null) => query(`
 /** The card processor has it. Its reply may have been quicker than we are, and then the end stays the end. */
 export const markSent = (name: string) => query("update refunds set state = 'sent' where refund = $1 and state = 'asked'", [name])
 
+/** Refunds that the card processor has for ten minutes, and nobody told us how they ended. */
+export const withoutEnd = () => query("select * from refunds where state = 'sent' and at < now() - interval '10 minutes' order by at limit 100") as Promise<Refund[]>
+
 /** How it ended. The same end twice changes nothing. */
 export const end = (name: string, state: 'done' | 'failed', message: string | null = null): Promise<void> => together(async query => {
   const [before] = await query('select * from refunds where refund = $1 for update', [name]) as Refund[]

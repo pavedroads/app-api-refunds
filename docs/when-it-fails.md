@@ -19,7 +19,9 @@ Nobody expects you to mend the code at night. Bring back what worked, then write
    | `waits for the database` | Our own database gives no answer. Nobody can ask for a refund, and nothing is lost | `pave app status refunds` shows it. After ten minutes call Platform |
    | `did not end well` | Something took too long when the program stopped. The platform starts the next one | Nothing, if the next one runs |
    | `failed`, right after a start | The program can't start. `at` says where: a setting, a secret or the database | Compare `app.yaml` with the last version that ran |
-   | Status 401 at `/callbacks/card-processor` | The signature does not fit. The key of `api` is not the one of `sender`, or a stranger knocks | Compare the days of both: `pave secret list refunds`. Refunds stay `sent` until then |
+   | Status 401 at `/callbacks/card-processor` | The signature does not fit. The key of `api` is not the one of `sender`, or a stranger knocks | Compare the days of both: `pave secret list refunds`. Refunds stay `sent` until then. `sender` asks about them again every ten minutes |
+   | `waits for an answer`, and the one in `called` runs | It does not let us in: our pass or our key does not count there. Refunds wait, and go on by themselves once it does | Was `CARD_PROCESSOR_KEY` changed? `pave secret list refunds`. Else call the team of the other app |
+   | `could not ask again`, as a warning | A refund is `sent` for more than ten minutes, and nobody could tell us how it ended | Nothing. `sender` asks again every ten minutes |
    | Nothing at all | It may not be this app | Look at payments, the ledger and merchant-app: `pave app status payments` |
 3. **It is not this app?** Its page shows whom it calls. The team of that app is on call too.
 4. **It goes on hurting somebody?** `pave app pause refunds` stops it and keeps its data. One person is enough for that.

@@ -9,8 +9,8 @@ import { play } from './play.ts'
 const payments = await play({ after }, 'payments'), ledger = await play({ after }, 'ledger'), cards = await play({ after }, 'card-processor')
 process.env.DB_URL ??= await startDatabase({ after })
 Object.assign(process.env, { PAYMENTS_URL: payments.url, LEDGER_URL: ledger.url, CARD_PROCESSOR_URL: cards.url, CARD_PROCESSOR_KEY: 'a key made up for this test' })
-const { closeDatabase, makeTables, together } = await import('../src/platform/database.ts')
-const { take } = await import('../src/sender.ts')
+const { closeDatabase, makeTables, query, together } = await import('../src/platform/database.ts')
+const { askAgain, take } = await import('../src/sender.ts')
 const { end, refundOf, writeDown } = await import('../src/refund/store.ts')
 await makeTables()
 after(closeDatabase)
@@ -79,4 +79,46 @@ test('The reply is quicker than we are', async () => {
   assert.equal(cards.asked.length, 1)
   assert.equal(ledger.asked.length, 2)
   assert.equal(await stateOf(refund), 'done')
+})
+
+test('A door is closed for a while', async () => {
+  // `work` of the platform holds the message after a NoAnswer without a mistake, however long it takes. Everything else is put aside after five times.
+  const refund = await asked(), waits = (error: unknown) => error instanceof NoAnswer && !error.mistake
+  for (const [app, good] of [[payments, 200], [cards, 202], [ledger, 201]] as const) {
+    const say = (status: number) => { for (const { answer } of app.lines) answer.status = status }
+    for (const no of app === payments ? [401, 403, 429] : [401, 403, 404, 429]) {
+      say(no)
+      await assert.rejects(take({ refund }), waits, `${no}`)
+      assert.equal(await stateOf(refund), 'asked')
+    }
+    say(400)          // this one is about the refund, so it must not hold up the others
+    await assert.rejects(take({ refund }), error => !(error instanceof NoAnswer))
+    say(good)
+  }
+  await take({ refund })
+  assert.equal(await stateOf(refund), 'sent')
+  assert.equal(ledger.asked.at(-1)!.body.entry, `refund:${refund}`)
+})
+
+test('Nobody heard how it ended', async () => {
+  const refund = await asked(), young = await asked()
+  await take({ refund })
+  await take({ refund: young })
+  await query("update refunds set at = at - interval '11 minutes' where refund = $1", [refund])
+  cards.asked.length = 0
+  await askAgain()
+  assert.deepEqual(cards.asked.map(({ what, key }) => [what, key]), [['POST /refunds', refund]], 'with the same key, so no money moves twice')
+  await query("update refunds set at = at - interval '11 minutes' where refund = $1", [young])
+  for (const no of [409, 500]) {
+    cards.asked.length = 1
+    for (const { answer } of cards.lines) answer.status = no
+    await askAgain()
+    assert.equal(cards.asked.length, 3, `${no} to one does not hold up the other`)
+  }
+  for (const { answer } of cards.lines) answer.status = 202
+  await end(young, 'done')
+  cards.asked.length = 1
+  await end(refund, 'done')
+  await askAgain()
+  assert.equal(cards.asked.length, 1)
 })
