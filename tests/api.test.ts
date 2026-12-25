@@ -165,3 +165,9 @@ test('Somebody presses again while payments is down', async () => {
   line.answer.status = 503
   assert.deepEqual(await ask(payment, 500, key), { status: 200, body })
 })
+
+test('Somebody presses ten times', async () => {
+  const payment = paid(1250), key = randomUUID(), { body } = await ask(payment, 500, key)
+  for (let press = 2; press <= 10; press++) assert.deepEqual(await ask(payment, 500, key), { status: 200, body }, `press ${press}`)
+  assert.equal((await ask(paid(1250), 500)).status, 202)
+})

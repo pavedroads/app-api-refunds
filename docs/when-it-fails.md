@@ -13,6 +13,7 @@ Nobody expects you to mend the code at night. Bring back what worked, then write
    |---|---|---|
    | `a call failed`, at `src/refund/payments.ts` | payments gives no answer, so nobody can ask for a refund | Look at payments first. Nothing was given back, and the café can press again |
    | `a call failed`, at another place | A mistake in our code, or the database does not answer | Go back if it is new. Else leave it for the morning, if only a few calls fail |
+   | Only `POST /refunds` has status 500, each after 5000 ms | No connection to the database is free, because our code keeps them. That was v1.2.0 | Go back. A restart helps only for a while |
    | `waits for an answer`, with `called` | The one that stands there is down: payments, the ledger or the card processor | Nothing here. Refunds wait, and go on by themselves |
    | `message failed`, or `message put aside` | Somebody said no to `sender`: `at` says who. The message comes again after 5 seconds, 30 seconds, 2 minutes and 10 minutes. After the fifth time it is put aside, and the others go on | One can wait for the morning. If all fail, look whether `CARD_PROCESSOR_KEY` is new |
    | `the outbox waits`, `waits for the topic` or `the topic does not answer` | The topic is down. Cafés still get their yes | Nothing, if it ends within minutes. The messages go out later |
