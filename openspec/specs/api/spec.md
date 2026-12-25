@@ -51,12 +51,17 @@ It SHALL ask payments first. A payment that nobody knows, that was declined, or 
 
 ### Requirement: Not for ever
 
-A payment SHALL be given back only until the end of the day that comes `REFUND_WINDOW_DAYS` days after it.
+A payment SHALL be given back only until the end of the day that comes `REFUND_WINDOW_DAYS` days after it. A no SHALL name this day, so that a café can explain it to the customer.
 
 #### Scenario: A customer comes back after a hundred days
 
-- **WHEN** a customer paid a hundred days ago, and the window is 90 days
-- **THEN** the answer is no, because it is too late
+- **WHEN** a customer paid a hundred days ago, and the window is 120 days
+- **THEN** they get their money back
+
+#### Scenario: A customer comes back after a hundred and thirty days
+
+- **WHEN** a customer paid 130 days ago, and the window is 120 days
+- **THEN** the answer is no, and it says on which day it ended
 
 #### Scenario: The last day counts until midnight
 

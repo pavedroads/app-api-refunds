@@ -2,7 +2,7 @@
 import { Refused } from '../platform/callers.ts'
 import type { Payment } from './payments.ts'
 import { inWords } from './refund.ts'
-import { isTooLate } from './window.ts'
+import { isTooLate, lastDayInWords } from './window.ts'
 
 export type Ask = { payment: string; amount: number; reason: string }
 
@@ -20,7 +20,8 @@ export function askIn(body: any): Ask {
 export function mayBeGivenBack({ state, at }: Payment, days: number, now: Date): void {
   if (state === 'asked') throw new Refused(409, 'We do not know yet whether this payment worked. Please try again in a minute.')
   if (state === 'declined') throw new Refused(422, 'This payment did not go through, so there is nothing to give back.')
-  if (isTooLate(new Date(at), days, now)) throw new Refused(422, `This payment is more than ${days} days old. It is too late to give it back.`)
+  const paidAt = new Date(at)
+  if (isTooLate(paidAt, days, now)) throw new Refused(422, `This payment could be given back until ${lastDayInWords(paidAt, days)}. It is too late now.`)
 }
 
 export function mustBeLeft(amount: number, left: number, currency: string): void {
