@@ -1,5 +1,6 @@
 // What the ledger has to know about a refund. The lines of an entry add up to nought.
 import { call } from '../platform/calls.ts'
+import { mustLetUsIn } from './door.ts'
 import { time, type Refund } from './refund.ts'
 
 type Entry = { entry: string; at: string; lines: { account: string; amount: number }[] }
@@ -18,5 +19,6 @@ export const entriesOf = (refund: Refund): Entry[] => refund.state === 'failed' 
 /** The ledger takes each entry once by its name, so writing one again is harmless. */
 export async function writeEntry(entry: Entry): Promise<void> {
   const { status } = await call('ledger', 'POST /entries', { body: entry, key: entry.entry })
+  mustLetUsIn('ledger', status)
   if (status !== 200 && status !== 201) throw new Error(`ledger says ${status}`)
 }

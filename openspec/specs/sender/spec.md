@@ -36,12 +36,24 @@ An entry in the ledger SHALL stay for ever. For a refund that failed, `sender` S
 
 ### Requirement: A neighbour that is down costs time, and never a refund
 
-While payments, the ledger or the card processor gives no answer, a refund SHALL wait and go on later, where it stopped.
+While payments, the ledger or the card processor gives no answer, or does not let us in, a refund SHALL wait and go on later, where it stopped.
 
 #### Scenario: The card processor is down
 
 - **WHEN** the card processor does not answer for a while
 - **THEN** the refund stays `asked`, and it is sent with the same key once the card processor is back
+
+#### Scenario: A door is closed for a while
+
+- **WHEN** one of the three does not know our pass or our key, and later it does
+- **THEN** the refund waits, however long it takes, and goes on with the same key
+- **AND** a no to this refund alone does not hold up the others: it comes five times, and is put aside
+
+#### Scenario: Nobody heard how it ended
+
+- **WHEN** the card processor has a refund for ten minutes, and its reply never reached us
+- **THEN** `sender` asks again with the same key, no money moves a second time, and the reply comes once more
+- **AND** when the card processor says no to one of them, `sender` still asks about the others
 
 #### Scenario: The reply is quicker than we are
 

@@ -1,4 +1,4 @@
-// Prints one line of JSON for each thing that happened. The platform collects them: pave app logs refunds
+// Prints one line of JSON for each thing that happened. The platform collects them: pave app logs starter-app
 import { component } from './app.ts'
 import { here } from './traces.ts'
 
@@ -16,9 +16,9 @@ export function print(event: string, fields: Fields = {}): void {
 
 /** The text of an error may repeat what somebody typed. So the line says which error it was and where, and not its text. */
 export function printError(event: string, thrown: unknown, fields: Fields = {}): void {
-  const error = thrown as Error & { code?: string }
+  const error = thrown as Error & { code?: string | number }
   const places = (error?.stack ?? '').split('\n').filter(line => line.includes('/src/') && !line.includes('node_modules'))
   const at = (places.find(line => !line.includes('/platform/')) ?? places[0])?.replace(/.*\/src\//, 'src/').replace(')', '')
-  print(event, { level: 'error', error: error?.name, code: error?.code, at, ...fields })
+  print(event, { level: 'error', error: error?.constructor?.name, code: error?.code, at, ...fields })
   if (process.stderr.isTTY) console.error(thrown)      // somebody runs it on their own laptop
 }
