@@ -33,7 +33,7 @@ A refund is `asked`, then `sent`, then `done` or `failed`. An amount is a whole 
 | You read | What it means |
 |---|---|
 | Only £8.50 of this payment is left to give back | The refunds of a payment are never more than the payment |
-| This payment is more than 90 days old | The setting `REFUND_WINDOW_DAYS` in `app.yaml` |
+| This payment could be given back until 24 April 2027 | That day is `REFUND_WINDOW_DAYS` after the payment. The setting stands in `app.yaml` |
 | We do not know yet whether this payment worked | payments still waits for the card processor. Ask again in a minute |
 | This Idempotency-Key was used before | A new refund needs a new key |
 

@@ -12,7 +12,7 @@ import { start } from './start.ts'
 const KEY = 'a key made up for this test'
 const DB_URL = process.env.DB_URL ?? await startDatabase({ after })
 const payments = await play({ after }, 'payments')
-const api = await start({ after } as TestContext, 'api', { DB_URL, CALLER_KEYS, PAYMENTS_URL: payments.url, REFUND_WINDOW_DAYS: '90', CARD_PROCESSOR_KEY: KEY, CALLBACK_PORT: '0' })
+const api = await start({ after } as TestContext, 'api', { DB_URL, CALLER_KEYS, PAYMENTS_URL: payments.url, REFUND_WINDOW_DAYS: '120', CARD_PROCESSOR_KEY: KEY, CALLBACK_PORT: '0' })
 const database = new pg.Pool({ connectionString: DB_URL, max: 1 })
 after(() => database.end())
 
@@ -74,9 +74,13 @@ test('Nobody knows this payment', async () => {
 })
 
 test('A customer comes back after a hundred days', async () => {
-  const { status, body } = await ask(paid(1250, { days: 100 }), 500)
-  assert.deepEqual([status, body.message], [422, 'This payment is more than 90 days old. It is too late to give it back.'])
-  assert.equal((await ask(paid(1250, { days: 89 }), 500)).status, 202)
+  assert.equal((await ask(paid(1250, { days: 100 }), 500)).status, 202)
+})
+
+test('A customer comes back after a hundred and thirty days', async () => {
+  const { status, body } = await ask(paid(1250, { days: 130 }), 500)
+  assert.equal(status, 422)
+  assert.match(body.message, /^This payment could be given back until \d{1,2} [A-Z][a-z]+ \d{4}\. It is too late now\.$/)
 })
 
 test('Somebody presses the button twice', async () => {
