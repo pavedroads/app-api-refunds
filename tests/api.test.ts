@@ -58,7 +58,7 @@ test('Three people press at the same moment', async () => {
 test('More than is left', async () => {
   const payment = paid(1250)
   await ask(payment, 400)
-  assert.deepEqual(await ask(payment, 1000), { status: 422, body: { message: 'Only £8.50 of this payment is left to give back.', page: 'https://github.com/pavedroads/refunds#readme' } })
+  assert.deepEqual(await ask(payment, 1000), { status: 422, body: { message: 'Only £8.50 of this payment is left to give back.', page: 'https://github.com/pavedroads/app-api-refunds#readme' } })
   assert.equal((await ask(payment, 850)).status, 202)
 })
 
